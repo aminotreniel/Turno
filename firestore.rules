@@ -1,0 +1,71 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(bid) {
+      return request.auth != null
+        && get(/databases/$(database)/documents/businesses/$(bid)).data.ownerUid == request.auth.uid;
+    }
+
+    // Slug -> business pointer. Public so a booking link resolves in one read.
+    match /slugs/{slug} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+    }
+
+    match /businesses/{bid} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow update, delete: if request.auth != null
+        && resource.data.ownerUid == request.auth.uid;
+
+      match /services/{id} {
+        allow read: if true;
+        allow write: if isOwner(bid);
+      }
+
+      match /staff/{id} {
+        allow read: if true;
+        allow write: if isOwner(bid);
+      }
+
+      match /blocks/{id} {
+        allow read: if true;
+        allow write: if isOwner(bid);
+      }
+
+      // Public, but contains no customer data — only "this slot is spoken for".
+      // That is what makes the availability grid readable by anyone without
+      // exposing who booked what.
+      match /slotLocks/{id} {
+        allow read: if true;
+        allow create: if request.resource.data.keys().hasOnly(
+                           ['staffId', 'slotKey', 'appointmentId', 'expiresAt'])
+          && request.resource.data.staffId is string
+          && request.resource.data.slotKey is string;
+        allow update, delete: if isOwner(bid);
+      }
+
+      // Customers write these; only the shop can read them back.
+      match /appointments/{id} {
+        allow read, update, delete: if isOwner(bid);
+        allow create: if request.resource.data.status == 'confirmed'
+          && request.resource.data.customerName is string
+          && request.resource.data.customerName.size() >= 2
+          && request.resource.data.customerName.size() <= 80
+          && request.resource.data.customerPhone is string
+          && request.resource.data.customerPhone.size() <= 20
+          && request.resource.data.note.size() <= 500
+          && request.resource.data.startAt is timestamp
+          && request.resource.data.endAt is timestamp
+          && request.resource.data.price is number
+          && request.resource.data.price >= 0;
+      }
+    }
+  }
+}

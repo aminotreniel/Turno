@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* --- primitives --- */
+  --chalk: #f5f5f0;
+  --chalk-deep: #eaeae1;
+  --graphite: #16190f;
+  --stone: #55594f;
+  --hairline: #d7d7cc;
+  --forest: #2c4933;
+  --forest-lift: #3b6144;
+  --acid: #e4f04b;
+  --brick: #8c2f1e;
+
+  /* --- semantic (hex — used by raw CSS below) --- */
+  --paper: var(--chalk);
+  --surface: var(--chalk-deep);
+  --ink: var(--graphite);
+  --muted: var(--stone);
+  --line: var(--hairline);
+  --moss: var(--forest);
+  --moss-hi: var(--forest-lift);
+  --zest: var(--acid);
+  --danger: var(--brick);
+
+  /* --- semantic (rgb channels — let Tailwind apply opacity, e.g. text-paper/70) --- */
+  --paper-rgb: 245 245 240;
+  --surface-rgb: 234 234 225;
+  --ink-rgb: 22 25 15;
+  --muted-rgb: 85 89 79;
+  --line-rgb: 215 215 204;
+  --moss-rgb: 44 73 51;
+  --moss-hi-rgb: 59 97 68;
+  --zest-rgb: 228 240 75;
+  --danger-rgb: 140 47 30;
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Keyboard focus is always visible, never removed. */
+:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Signature: the acid swipe behind a chosen time. Drawn, not filled. */
+.swipe {
+  position: relative;
+  isolation: isolate;
+}
+.swipe::before {
+  content: "";
+  position: absolute;
+  inset: -2px -6px;
+  background: var(--zest);
+  transform: skewX(-9deg) scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  z-index: -1;
+}
+.swipe[data-on="true"]::before {
+  transform: skewX(-9deg) scaleX(1);
+}
+
+/* Editorial rule used between sections */
+.rule {
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
